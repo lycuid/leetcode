@@ -1,41 +1,47 @@
-// https://leetcode.com/problems/smallest-string-with-swaps/solution/
+// https://leetcode.com/problems/smallest-string-with-swaps/
 package main
 
 import "sort"
 
 func smallestStringWithSwaps(s string, pairs [][]int) string {
-	p := make([]int, len(s))
-	for i := range p {
-		p[i] = i
+	parent := make([]int, len(s))
+	for i := range parent {
+		parent[i] = i
 	}
-	find := func(x int) int {
-		for x != p[x] {
-			x, p[x] = p[x], p[p[x]]
+	var find func(int) int
+	find = func(x int) int {
+		if x != parent[x] {
+			parent[x] = find(parent[x])
 		}
-		return x
+		return parent[x]
 	}
-	for _, pair := range pairs {
-		p[find(pair[1])] = find(pair[0])
+	for _, p := range pairs {
+		if px, py := find(p[0]), find(p[1]); px != py {
+			parent[py] = px
+		}
+	}
+	groups := make(map[int][]int)
+	for i := 0; i < len(s); i++ {
+		root := find(i)
+		groups[root] = append(groups[root], i)
 	}
 
-	conns := make(map[int][]int)
-	for i, index := range p {
-		parent := find(index)
-		conns[parent] = append(conns[parent], i)
-	}
-
-	ret := make([]byte, len(s))
-	for _, conn := range conns {
-		sub := make([]byte, len(conn))
-		for parent, index := range conn {
-			sub[parent] = s[index]
+	res := []byte(s)
+	tmp := make([]int, 0, len(s))
+	for i := 0; i < len(s); i++ {
+		group, found := groups[i]
+		if !found {
+			continue
 		}
-		sort.Slice(sub, func(i, j int) bool { return sub[i] < sub[j] })
-		for i, index := range conn {
-			ret[index] = sub[i]
+		tmp = append(tmp[:0], group...)
+		sort.Slice(tmp, func(i, j int) bool {
+			return s[tmp[i]] < s[tmp[j]]
+		})
+		for j := 0; j < len(group); j++ {
+			res[group[j]] = s[tmp[j]]
 		}
 	}
-	return string(ret)
+	return string(res)
 }
 
 func main() {}
