@@ -1,16 +1,15 @@
-// https://leetcode.com/problems/kth-distinct-string-in-an-array/description/
+// https://leetcode.com/problems/kth-distinct-string-in-an-array/
 package main
 
 func kthDistinct(arr []string, k int) string {
-	repeat := make(map[string]bool)
-	for _, str := range arr {
-		_, found := repeat[str]
-		repeat[str] = found
+	freq := make(map[string]int)
+	for _, word := range arr {
+		freq[word]++
 	}
-	for _, str := range arr {
-		if !repeat[str] {
+	for _, word := range arr {
+		if freq[word] == 1 {
 			if k--; k == 0 {
-				return str
+				return word
 			}
 		}
 	}
