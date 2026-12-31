@@ -2,17 +2,10 @@
 package main
 
 func findCenter(edges [][]int) int {
-	cache := make([]bool, len(edges)+2)
-	for _, edge := range edges {
-		if cache[edge[0]] {
-			return edge[0]
-		}
-		if cache[edge[1]] {
-			return edge[1]
-		}
-		cache[edge[0]], cache[edge[1]] = true, true
+	if edges[0][0] == edges[1][0] || edges[0][0] == edges[1][1] {
+		return edges[0][0]
 	}
-	return 0
+	return edges[0][1]
 }
 
 func main() {}
